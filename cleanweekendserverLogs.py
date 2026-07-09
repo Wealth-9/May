@@ -11,3 +11,46 @@ def load_logs(source):
     df = pd.read_csv(source)
     return df
 
+def clean_logs(df):
+    df = df.copy()
+    df.columns = df.columns.str.strip().str.lower()
+
+    df = df.drop_duplicates()
+    df["time"] = pd.to_datetime(df["time"], errors="coerce")
+
+    df["level"] = df["level"].astype("string").str.lower().str.strip()
+
+    df["content"] = df["content"].astype("string").str.replace(r"\s+", " ", regex=True)
+
+
+    df = df.dropna(subset=["time", "level", "content"])
+
+    df["weekday"] = df["time"].dt.day_name()
+
+    weekend_logs = df[df["time"].dt.dayofweek.isin([5,6])].copy()
+
+
+    weekend_logs["content_length"] = weekend_logs["content"].str.len()
+
+
+    weekend_logs["is_high_severity"] = weekend_logs["level"].isin(["error", "crit", "alert", "emerg"])
+    return weekend_logs
+
+def save_clean_logs(df, output_path):
+    df.to_csv(output_path,index=False)
+
+def main():
+    logs = load_logs(LOG_URL)
+
+    clean_weekend_logs = clean_logs(logs)
+
+    save_clean_logs(clean_weekend_logs, OUTPUT_PATH)
+
+    print("Rows saved: ", len(clean_weekend_logs))
+    print("Output File: ", OUTPUT_PATH)
+
+if __name__ == "__main__":
+    main()
+    
+
+
