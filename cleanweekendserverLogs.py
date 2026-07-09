@@ -27,6 +27,7 @@ def clean_logs(df):
 
     df["weekday"] = df["time"].dt.day_name()
 
+    #filters logs to only Saturday(5) and Sunday(6) Monday is 0-In Pandas
     weekend_logs = df[df["time"].dt.dayofweek.isin([5,6])].copy()
 
 
@@ -51,6 +52,15 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
 
+#to test if datset loaded correctly.   
+logs = load_logs(LOG_URL)
+print(logs.head())
+print(logs.columns)
+print(logs.shape)
 
+print(clean_weekend_logs.head())
+print(clean_weekend_logs.columns)
+print(clean_weekend_logs.shape)
+print(clean_weekend_logs["weekday"].value_counts())
+print(clean_weekend_logs["level"].value_counts())
